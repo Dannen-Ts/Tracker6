@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Mercado — Cripto &amp; Memecoins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08090C; --panel:#101218; --panel-2:#161922; --line:#1E212B; --line-soft:#181B24;
+    --text:#F2F3F7; --muted:#878CA0; --violet:#8B5CF6; --violet-dim:rgba(139,92,246,0.14);
+    --teal:#00E6B8; --red:#FF3B5C; --amber:#FFB020;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(139,92,246,0.10), transparent),
+      radial-gradient(ellipse 700px 400px at 100% 0%, rgba(0,230,184,0.06), transparent),
+      var(--bg);
+    color:var(--text); font-family:'Inter',sans-serif; padding-bottom:70px; -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  ::selection{background:var(--violet); color:#fff;}
+
+  /* ticker */
+  .ticker-tape{overflow:hidden; white-space:nowrap; border-bottom:1px solid var(--line); background:var(--panel); padding:7px 0;}
+  .ticker-track{display:inline-block; padding-left:100%; animation:scroll 30s linear infinite; font-family:'JetBrains Mono',monospace; font-size:12px;}
+  .ticker-track span{margin-right:32px; color:var(--muted);}
+  .ticker-track b{color:var(--text); margin-right:4px;}
+  @keyframes scroll{ 0%{transform:translateX(0);} 100%{transform:translateX(-100%);} }
+
+  /* nav header */
+  header{
+    padding:18px 24px; border-bottom:1px solid var(--line);
+    position:sticky; top:0; background:rgba(8,9,12,0.85); backdrop-filter:blur(10px); z-index:30;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:30px; height:30px; border-radius:9px;
+    background:linear-gradient(135deg, var(--violet), #5B3AD1);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:#fff;
+    box-shadow:0 0 20px rgba(139,92,246,0.4);
+  }
+  .brand-word{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px; letter-spacing:0.2px;}
+  .brand-word span{color:var(--violet);}
+  .statusbar{display:flex; gap:16px; flex-wrap:wrap; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); align-items:center;}
+  .statusbar .dot{display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:6px;}
+  .dot.live{background:var(--teal); box-shadow:0 0 6px var(--teal);}
+  .dot.wait{background:var(--amber); box-shadow:0 0 6px var(--amber);}
+  .dot.err{background:var(--red); box-shadow:0 0 6px var(--red);}
+  .cd-pill{background:var(--panel-2); border:1px solid var(--line); padding:4px 10px; border-radius:20px;}
+
+  .hero{max-width:980px; margin:0 auto; padding:34px 24px 6px;}
+  .eyebrow{font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:3px; text-transform:uppercase; color:var(--violet); margin-bottom:10px; font-weight:600;}
+  h1{font-family:'Space Grotesk',sans-serif; font-size:30px; font-weight:700; letter-spacing:-0.5px; line-height:1.15;}
+  .sub{color:var(--muted); font-size:13.5px; margin-top:10px; max-width:600px; line-height:1.6;}
+
+  main{max-width:980px; margin:0 auto; padding:0 24px;}
+
+  section{margin-top:40px;}
+  .section-head{display:flex; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .section-icon{width:26px; height:26px; border-radius:7px; background:var(--violet-dim); display:flex; align-items:center; justify-content:center; font-size:13px;}
+  .section-title{font-family:'Space Grotesk',sans-serif; font-size:16.5px; font-weight:700;}
+  .section-note{color:var(--muted); font-size:11.5px; margin-left:auto; font-family:'JetBrains Mono',monospace;}
+
+  /* crypto cards */
+  .card{
+    background:linear-gradient(180deg, var(--panel-2), var(--panel));
+    border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:14px;
+    transition:border-color .2s, transform .2s;
+  }
+  .card:hover{border-color:rgba(139,92,246,0.35);}
+  .card-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;}
+  .asset-id{display:flex; align-items:center; gap:12px;}
+  .avatar{width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; color:#0A0A0C; flex-shrink:0;}
+  .asset-name{font-size:15px; font-weight:700; font-family:'Space Grotesk',sans-serif;}
+  .asset-ticker{color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11.5px; display:block; margin-top:1px;}
+  .price-block{text-align:right;}
+  .price{font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:700;}
+  .change{font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; margin-top:2px;}
+  .change.up{color:var(--teal);} .change.down{color:var(--red);}
+  .meta-row{display:flex; gap:16px; flex-wrap:wrap; margin-top:14px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted);}
+  .meta-row b{color:var(--text); font-weight:600;}
+  .analysis{margin-top:12px; padding-top:12px; border-top:1px solid var(--line-soft); font-size:12.5px; line-height:1.65; color:#B8BCCC;}
+
+  .risk-tag{font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px; letter-spacing:0.4px; text-transform:uppercase; white-space:nowrap;}
+  .risk-low{background:rgba(0,230,184,0.12); color:var(--teal);}
+  .risk-med{background:rgba(255,176,32,0.14); color:var(--amber);}
+  .risk-high{background:rgba(255,59,92,0.14); color:var(--red);}
+  .risk-extreme{background:var(--red); color:#fff;}
+
+  /* meme cards */
+  .meme-card{
+    background:linear-gradient(180deg, var(--panel-2), var(--panel));
+    border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:12px;
+    transition:border-color .2s;
+  }
+  .meme-card:hover{border-color:rgba(139,92,246,0.3);}
+  .meme-top{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;}
+  .meme-id{display:flex; align-items:center; gap:10px;}
+  .meme-name{font-weight:700; font-size:14px; font-family:'Space Grotesk',sans-serif;}
+  .meme-sym{color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:11px;}
+  .meme-stats{display:flex; gap:16px; flex-wrap:wrap; font-family:'JetBrains Mono',monospace; font-size:11.5px; margin-top:12px; color:var(--muted);}
+  .meme-stats b{color:var(--text);}
+  .flags{display:flex; gap:6px; flex-wrap:wrap; margin-top:11px;}
+  .flag{font-family:'JetBrains Mono',monospace; font-size:10px; padding:2px 8px; border-radius:20px; background:rgba(255,59,92,0.1); color:var(--red); border:1px solid rgba(255,59,92,0.3);}
+  .flag.ok{background:rgba(0,230,184,0.1); color:var(--teal); border-color:rgba(0,230,184,0.3);}
+  .flag.promo{background:rgba(255,176,32,0.12); color:var(--amber); border-color:rgba(255,176,32,0.3);}
+  .rug-score{font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; padding:4px 10px; border-radius:20px;}
+  .chart-toggle{background:var(--violet-dim); border:1px solid rgba(139,92,246,0.35); color:var(--violet); font-family:'JetBrains Mono',monospace; font-size:10.5px; padding:6px 12px; border-radius:20px; cursor:pointer; margin-top:12px; font-weight:600;}
+  .chart-toggle:hover{background:rgba(139,92,246,0.25);}
+  .chart-box{margin-top:12px; border-radius:10px; overflow:hidden; border:1px solid var(--line); display:none;}
+  .chart-box iframe{width:100%; height:380px; border:none; display:block;}
+
+  .meme-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:700px){.meme-grid{grid-template-columns:1fr;}}
+  .meme-col-head{display:flex; align-items:center; gap:8px; margin-bottom:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px;}
+  .meme-col-head .pill{font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600; color:var(--muted); background:var(--panel-2); border:1px solid var(--line); padding:2px 8px; border-radius:20px;}
+
+  .meme-card-v2{background:linear-gradient(180deg, var(--panel-2), var(--panel)); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; transition:border-color .2s;}
+  .meme-card-v2:hover{border-color:rgba(139,92,246,0.35);}
+  .meme-row{display:flex; gap:11px; align-items:flex-start;}
+  .meme-thumb{width:46px; height:46px; border-radius:10px; overflow:hidden; flex-shrink:0; background:var(--panel-2); border:1px solid var(--line); position:relative;}
+  .meme-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+  .meme-thumb .avatar-fallback{position:absolute; inset:0; display:none; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px; color:#0A0A0C;}
+  .meme-body{flex:1; min-width:0;}
+  .meme-body-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .meme-name-v2{font-weight:700; font-size:13.5px; font-family:'Space Grotesk',sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .meme-sym-v2{color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:10.5px;}
+  .age-badge{font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:700; padding:2px 7px; border-radius:20px; background:var(--violet-dim); color:var(--violet); white-space:nowrap;}
+  .mc-row{display:flex; gap:12px; margin-top:5px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted);}
+  .mc-row b{color:var(--text); font-weight:700;}
+
+  .warn-box{background:rgba(255,59,92,0.05); border:1px solid rgba(255,59,92,0.25); border-radius:12px; padding:15px 17px; margin-top:14px; font-size:12.5px; line-height:1.65;}
+  .warn-box .wt{font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--red); font-size:10.5px; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; display:block;}
+  .info-box{background:rgba(139,92,246,0.05); border:1px solid rgba(139,92,246,0.25); border-radius:12px; padding:15px 17px; margin-bottom:14px; font-size:12.5px; line-height:1.65;}
+  .info-box .wt{font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--violet); font-size:10.5px; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; display:block;}
+
+  .news-card{background:linear-gradient(180deg, var(--panel-2), var(--panel)); border:1px solid var(--line); border-radius:14px; padding:6px 20px;}
+  .news-item{padding:14px 0; border-bottom:1px solid var(--line-soft); font-size:12.5px; line-height:1.6;}
+  .news-item:last-child{border-bottom:none;}
+  .news-src{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--violet); text-transform:uppercase; letter-spacing:0.6px; display:block; margin-bottom:4px; font-weight:600;}
+
+  footer{max-width:980px; margin:54px auto 0; padding:22px 24px; text-align:center;}
+  .refresh-btn{background:var(--panel-2); border:1px solid var(--line); color:var(--text); font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:9px 16px; border-radius:20px; cursor:pointer;}
+  .refresh-btn:hover{border-color:var(--violet); color:var(--violet);}
+
+  @media(max-width:600px){
+    h1{font-size:24px;} .section-note{margin-left:0;} .price{font-size:17px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker-tape">
+  <div class="ticker-track" id="tickerTrack">
+    <span><b>BTC</b> $64,282</span><span><b>ETH</b> $1,889</span><span><b>SOL</b> $76.20</span><span><b>Solana network</b> live</span><span><b>DexScreener</b> memecoins tracking</span>
+    <span><b>BTC</b> $64,282</span><span><b>ETH</b> $1,889</span><span><b>SOL</b> $76.20</span><span><b>Solana network</b> live</span><span><b>DexScreener</b> memecoins tracking</span>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">◆</div>
+    <div class="brand-word">Pulse<span>Track</span></div>
+  </div>
+  <div class="statusbar">
+    <span id="cryptoStatus"><span class="dot wait"></span>Cripto: conectando…</span>
+    <span id="memeStatus"><span class="dot wait"></span>Memecoins: conectando…</span>
+    <span class="cd-pill">próxima en <b id="cd">5</b>s</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="eyebrow">Panel de mercado en vivo</div>
+  <h1>Cripto &amp; memecoins,<br>en un solo lugar.</h1>
+  <div class="sub">Precios de referencia arriba, memecoins nuevas de Solana abajo con checklist de riesgo en vivo. Datos vía CoinGecko y DexScreener.</div>
+</div>
+
+<main>
+
+  <section>
+    <div class="section-head">
+      <span class="section-icon">📈</span>
+      <span class="section-title">Cripto</span>
+      <span class="section-note">BTC · ETH · SOL — vía Binance</span>
+    </div>
+
+    <div class="card" id="card-btc">
+      <div class="card-top">
+        <div class="asset-id">
+          <div class="avatar" style="background:linear-gradient(135deg,#F7931A,#FFB84D);">₿</div>
+          <div><span class="asset-name">Bitcoin</span><span class="asset-ticker">BTC</span></div>
+        </div>
+        <div class="price-block"><div class="price" id="btc-price">—</div><div class="change" id="btc-change">cargando…</div></div>
+      </div>
+      <div class="meta-row"><span>Cap. mercado: <b>~$1.30T</b></span><span>Dominancia: <b>~57%</b></span><span>Desde ATH: <b>-48%</b></span></div>
+      <div class="analysis">Se mueve con las expectativas de tasas de la Fed. Es, de los tres, el que menos se mueve en % — referencia "defensiva" del set cripto.</div>
+      <div style="margin-top:14px; border-radius:10px; overflow:hidden;">
+        <div class="tradingview-widget-container">
+          <div class="tradingview-widget-container__widget"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+          { "symbol":"BINANCE:BTCUSDT","width":"100%","height":"160","locale":"es","dateRange":"1D","colorTheme":"dark","isTransparent":true,"autosize":true,"largeChartUrl":"" }
+          </script>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="card-eth">
+      <div class="card-top">
+        <div class="asset-id">
+          <div class="avatar" style="background:linear-gradient(135deg,#627EEA,#8FA3F0);">Ξ</div>
+          <div><span class="asset-name">Ethereum</span><span class="asset-ticker">ETH</span></div>
+        </div>
+        <div class="price-block"><div class="price" id="eth-price">—</div><div class="change" id="eth-change">cargando…</div></div>
+      </div>
+      <div class="analysis">Cotiza más de 60% por debajo de su máximo histórico (ago 2025). En rango lateral a la espera de datos de inflación de EE.UU.</div>
+      <div style="margin-top:14px; border-radius:10px; overflow:hidden;">
+        <div class="tradingview-widget-container">
+          <div class="tradingview-widget-container__widget"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+          { "symbol":"BINANCE:ETHUSDT","width":"100%","height":"160","locale":"es","dateRange":"1D","colorTheme":"dark","isTransparent":true,"autosize":true,"largeChartUrl":"" }
+          </script>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="card-sol">
+      <div class="card-top">
+        <div class="asset-id">
+          <div class="avatar" style="background:linear-gradient(135deg,#9945FF,#14F195);">S</div>
+          <div><span class="asset-name">Solana</span><span class="asset-ticker">SOL</span></div>
+        </div>
+        <div class="price-block"><div class="price" id="sol-price">—</div><div class="change" id="sol-change">cargando…</div></div>
+      </div>
+      <div class="meta-row"><span>EMA 20d: <b>~$74.8</b></span><span>EMA 50d: <b>~$75.4</b></span><span>Resistencia EMA 100d: <b>~$78.4</b></span></div>
+      <div class="analysis">Es la red donde corren Axiom y pump.fun — su salud impacta indirectamente a todas las memecoins de la sección de abajo.</div>
+      <div style="margin-top:14px; border-radius:10px; overflow:hidden;">
+        <div class="tradingview-widget-container">
+          <div class="tradingview-widget-container__widget"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+          { "symbol":"BINANCE:SOLUSDT","width":"100%","height":"160","locale":"es","dateRange":"1D","colorTheme":"dark","isTransparent":true,"autosize":true,"largeChartUrl":"" }
+          </script>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="section-icon">🐸</span>
+      <span class="section-title">Memecoins nuevas (Solana)</span>
+      <span class="section-note">vía DexScreener</span>
+    </div>
+
+    <div class="info-box">
+      <span class="wt">Cómo leer el checklist</span>
+      Cada bandera es un hecho verificable, no una predicción: liquidez baja, token muy nuevo, sin redes sociales, o volumen anómalo frente a su liquidez. Más banderas = patrón más parecido a un rug pull histórico. Cero banderas no significa "seguro". La bandera amarilla "promoción pagada activa" significa que alguien está pagando por promocionar el token ahora mismo.
+    </div>
+
+    <div id="memeList" class="meme-grid">
+      <div>
+        <div class="meme-col-head">🆕 Nuevas (bonding curve) <span class="pill" id="newCount">—</span></div>
+        <div id="memeListNew"></div>
+      </div>
+      <div>
+        <div class="meme-col-head">🚀 Migradas a un DEX <span class="pill" id="migCount">—</span></div>
+        <div id="memeListMigrated"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="section-icon">📰</span>
+      <span class="section-title">Contexto de la semana</span>
+    </div>
+    <div class="news-card">
+      <div class="news-item"><span class="news-src">Macro / Fed</span>Empleo de EE.UU. mucho más débil de lo esperado en julio redujo expectativas de subida de tasas, impulsando a Bitcoin. Esta semana hay reportes de inflación que podrían mover esa expectativa en cualquier dirección.</div>
+      <div class="news-item"><span class="news-src">Solana</span>Se espera una actualización en septiembre que reduciría el tiempo de finalización de transacciones en casi 99%, lo que podría mejorar la experiencia de trading en terminales como Axiom.</div>
+      <div class="news-item"><span class="news-src">Terminales de memecoins</span>Axiom sigue liderando el volumen diario entre terminales de trading de Solana, pero Fomo (multi-cadena, mobile-first) crece con fuerza y ya superó a otro competidor en ingresos.</div>
+      <div class="news-item"><span class="news-src">Rug pulls</span>Un estudio reciente encontró que la gran mayoría de los tokens emitidos en Solana en un periodo reciente terminaron siendo rug pulls — la norma en este mercado es alto riesgo, no la excepción.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <button class="refresh-btn" onclick="loadAll()">↻ Actualizar ahora</button>
+</footer>
+
+<script>
+const REFRESH_SECONDS = 5;
+let cd = REFRESH_SECONDS;
+
+function fmtUsd(n){
+  if(n===undefined||n===null||isNaN(n)) return '—';
+  if(n>=1000000) return '$'+(n/1000000).toFixed(2)+'M';
+  if(n>=1000) return '$'+(n/1000).toFixed(1)+'K';
+  return '$'+n.toFixed(2);
+}
+
+function hashHue(str){
+  let h = 0;
+  for(let i=0;i<str.length;i++){ h = str.charCodeAt(i) + ((h << 5) - h); }
+  return Math.abs(h) % 360;
+}
+function avatarStyle(symbol){
+  const hue = hashHue(symbol || 'X');
+  return 'background:linear-gradient(135deg, hsl(' + hue + ',80%,60%), hsl(' + ((hue+40)%360) + ',80%,55%));';
+}
+
+async function loadCrypto(){
+  const statusEl = document.getElementById('cryptoStatus');
+  try {
+    const res = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22%2C%22ETHUSDT%22%2C%22SOLUSDT%22%5D&_=' + Date.now(), {cache:'no-store'});
+    if(!res.ok) throw new Error('fail');
+    const data = await res.json();
+    const bySymbol = {};
+    data.forEach(d => { bySymbol[d.symbol] = d; });
+
+    const setCard = (id, symbol) => {
+      const d = bySymbol[symbol];
+      const priceEl = document.getElementById(id+'-price');
+      const changeEl = document.getElementById(id+'-change');
+      if(!priceEl || !d) return;
+      const price = parseFloat(d.lastPrice);
+      const change = parseFloat(d.priceChangePercent);
+      priceEl.textContent = '$' + price.toLocaleString('en-US', {maximumFractionDigits: price < 10 ? 4 : 2});
+      const up = change >= 0;
+      changeEl.textContent = (up? '▲ +':'▼ ') + change.toFixed(2) + '% 24h';
+      changeEl.className = 'change ' + (up ? 'up' : 'down');
+    };
+    setCard('btc', 'BTCUSDT');
+    setCard('eth', 'ETHUSDT');
+    setCard('sol', 'SOLUSDT');
+    statusEl.innerHTML = '<span class="dot live"></span>Cripto: en vivo (Binance) · ' + new Date().toLocaleTimeString('es-ES');
+  } catch(e){
+    statusEl.innerHTML = '<span class="dot err"></span>Cripto: sin conexión ahora mismo';
+  }
+}
+
+function riskFlags(t){
+  const flags = [];
+  if(t.liquidity !== undefined && t.liquidity !== null){
+    if(t.liquidity < 5000) flags.push({label:'liquidez extrema baja', bad:true});
+    else if(t.liquidity < 20000) flags.push({label:'liquidez baja', bad:true});
+  } else flags.push({label:'sin dato de liquidez', bad:true});
+
+  const ageMs = t.created ? (Date.now() - t.created) : null;
+  if(ageMs !== null && ageMs < 3600000) flags.push({label:'creado hace <1h', bad:true});
+  else if(ageMs !== null && ageMs < 21600000) flags.push({label:'creado hace <6h', bad:true});
+
+  if(!t.hasSocials) flags.push({label:'sin redes sociales', bad:true});
+
+  if(t.liquidity && t.volume && t.volume > t.liquidity * 15) flags.push({label:'volumen/liquidez anómalo', bad:true});
+
+  if(t.boosted) flags.push({label:'promoción pagada activa', bad:false, promo:true});
+
+  return flags;
+}
+
+async function loadMemecoins(){
+  const statusEl = document.getElementById('memeStatus');
+  const listNewEl = document.getElementById('memeListNew');
+  const listMigEl = document.getElementById('memeListMigrated');
+  try {
+    const cacheBust = '?_=' + Date.now();
+    const [profileRes, boostRes] = await Promise.all([
+      fetch('https://api.dexscreener.com/token-profiles/latest/v1' + cacheBust, {cache:'no-store'}),
+      fetch('https://api.dexscreener.com/token-boosts/latest/v1' + cacheBust, {cache:'no-store'})
+    ]);
+    if(!profileRes.ok) throw new Error('fail');
+    const profiles = await profileRes.json();
+    const boosts = boostRes.ok ? await boostRes.json() : [];
+    const boostedSet = new Set((Array.isArray(boosts) ? boosts : []).filter(b => b.chainId === 'solana').map(b => b.tokenAddress));
+
+    const solProfiles = (Array.isArray(profiles) ? profiles : []).filter(p => p.chainId === 'solana').slice(0, 10);
+    if(solProfiles.length === 0) throw new Error('sin tokens');
+
+    const rows = await Promise.all(solProfiles.map(async (p) => {
+      try {
+        const r = await fetch('https://api.dexscreener.com/latest/dex/tokens/' + p.tokenAddress + cacheBust, {cache:'no-store'});
+        const d = await r.json();
+        const pair = d.pairs && d.pairs[0];
+        if(!pair) return null;
+        return {
+          address: p.tokenAddress,
+          name: pair.baseToken?.name || 'Token sin nombre',
+          symbol: pair.baseToken?.symbol || '',
+          icon: p.icon || pair.info?.imageUrl || null,
+          price: pair.priceUsd ? parseFloat(pair.priceUsd) : null,
+          change: pair.priceChange?.h24,
+          liquidity: pair.liquidity?.usd,
+          volume: pair.volume?.h24,
+          marketCap: pair.marketCap || pair.fdv,
+          dexId: pair.dexId,
+          created: pair.pairCreatedAt,
+          hasSocials: !!(p.links && p.links.length > 0),
+          boosted: boostedSet.has(p.tokenAddress),
+          url: pair.url
+        };
+      } catch(e){ return null; }
+    }));
+
+    const valid = rows.filter(Boolean);
+    if(valid.length === 0) throw new Error('sin datos');
+
+    const isMigrated = t => t.dexId && t.dexId !== 'pumpfun' && t.dexId !== 'pumpswap' && t.dexId !== 'boop' && t.dexId !== 'letsbonk';
+    const newOnes = valid.filter(t => !isMigrated(t));
+    const migrated = valid.filter(t => isMigrated(t));
+
+    document.getElementById('newCount').textContent = newOnes.length;
+    document.getElementById('migCount').textContent = migrated.length;
+
+    const renderCard = (t) => {
+      const ageMs = t.created ? (Date.now() - t.created) : null;
+      const ageStr = ageMs ? (ageMs < 3600000 ? Math.round(ageMs/60000)+'min' : ageMs < 86400000 ? Math.round(ageMs/3600000)+'h' : Math.round(ageMs/86400000)+'d') : '—';
+      const changeUp = (t.change || 0) >= 0;
+      const flags = riskFlags(t);
+      const badCount = flags.filter(f=>f.bad).length;
+      const scoreClass = badCount >= 3 ? 'risk-extreme' : badCount === 2 ? 'risk-high' : badCount === 1 ? 'risk-med' : 'risk-low';
+      const scoreLabel = badCount >= 3 ? 'MUY ALTO' : badCount === 2 ? 'ALTO' : badCount === 1 ? 'MEDIO' : 'BAJO';
+      const initial = (t.symbol || t.name || '?').charAt(0).toUpperCase();
+      const isOpen = openCharts.has(t.address);
+      const chartInner = (isOpen && t.url) ? '<iframe src="' + t.url + (t.url.includes('?') ? '&' : '?') + 'embed=1&theme=dark&trades=0&info=0" loading="lazy"></iframe>' : '';
+      return '<div class="meme-card-v2">' +
+        '<div class="meme-row">' +
+          '<div class="meme-thumb">' +
+            (t.icon ? '<img src="' + t.icon + '" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';" alt="">' : '') +
+            '<div class="avatar-fallback" style="display:' + (t.icon?'none':'flex') + ';' + avatarStyle(t.symbol) + '">' + initial + '</div>' +
+          '</div>' +
+          '<div class="meme-body">' +
+            '<div class="meme-body-top">' +
+              '<div><span class="meme-name-v2">' + t.name + '</span><br><span class="meme-sym-v2">' + t.symbol + '</span></div>' +
+              '<span class="age-badge">' + ageStr + '</span>' +
+            '</div>' +
+            '<div class="mc-row"><span>MC <b>' + fmtUsd(t.marketCap) + '</b></span><span>Vol24h <b>' + fmtUsd(t.volume) + '</b></span><span class="' + (changeUp?'change up':'change down') + '">' + (changeUp?'+':'') + (t.change||0).toFixed(1) + '%</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="flags">' + flags.map(f => '<span class="flag ' + (f.promo?'promo':(f.bad?'':'ok')) + '">' + f.label + '</span>').join('') +
+          '<span class="rug-score ' + scoreClass + '" style="margin-left:auto;">' + scoreLabel + ' ' + badCount + '/4</span>' +
+        '</div>' +
+        (t.url ? '<button class="chart-toggle" onclick="toggleChart(\'' + t.address + '\',\'' + t.url + '\')">' + (isOpen ? '📊 Ocultar gráfica' : '📊 Ver gráfica') + '</button>' +
+        '<div class="chart-box" id="chart-' + t.address + '" data-loaded="' + (isOpen?'1':'') + '" style="display:' + (isOpen?'block':'none') + ';">' + chartInner + '</div>' : '') +
+      '</div>';
+    };
+
+    listNewEl.innerHTML = newOnes.length ? newOnes.map(renderCard).join('') : '<div style="color:var(--muted); font-size:12px; padding:8px 0;">Sin tokens nuevos en este momento.</div>';
+    listMigEl.innerHTML = migrated.length ? migrated.map(renderCard).join('') : '<div style="color:var(--muted); font-size:12px; padding:8px 0;">Ninguno migrado en este ciclo.</div>';
+
+    statusEl.innerHTML = '<span class="dot live"></span>Memecoins: en vivo · ' + new Date().toLocaleTimeString('es-ES');
+  } catch(e){
+    listNewEl.innerHTML = '';
+    listMigEl.innerHTML = '';
+    statusEl.innerHTML = '<span class="dot err"></span>Memecoins: sin conexión ahora mismo (reintenta con el botón)';
+  }
+}
+
+let openCharts = new Set();
+function toggleChart(address, pairUrl){
+  if(openCharts.has(address)) openCharts.delete(address);
+  else openCharts.add(address);
+
+  const box = document.getElementById('chart-' + address);
+  if(!box) return;
+  const isOpen = openCharts.has(address);
+  if(isOpen && !box.dataset.loaded){
+    const embedUrl = pairUrl + (pairUrl.includes('?') ? '&' : '?') + 'embed=1&theme=dark&trades=0&info=0';
+    box.innerHTML = '<iframe src="' + embedUrl + '" loading="lazy"></iframe>';
+    box.dataset.loaded = '1';
+  }
+  box.style.display = isOpen ? 'block' : 'none';
+  const btn = box.previousElementSibling;
+  if(btn) btn.textContent = isOpen ? '📊 Ocultar gráfica' : '📊 Ver gráfica';
+}
+
+async function loadAll(){
+  cd = REFRESH_SECONDS;
+  await Promise.all([loadCrypto(), loadMemecoins()]);
+}
+
+loadAll();
+setInterval(() => {
+  cd -= 1;
+  if(cd <= 0){ loadAll(); }
+  document.getElementById('cd').textContent = Math.max(cd,0);
+}, 1000);
+</script>
+
+</body>
+</html>
